@@ -21,6 +21,9 @@ const ITEM_PATHS := [
 	"res://resources/items/wing.tres",
 	"res://resources/items/cloth.tres",
 	"res://resources/items/bell.tres",
+	"res://resources/items/claw_sleeves.tres",
+	"res://resources/items/bell_collar.tres",
+	"res://resources/items/bounce_charm.tres",
 ]
 
 var item_database: Dictionary = {}
@@ -282,7 +285,7 @@ func add_items_atomic(entries: Dictionary, persist: bool = true) -> Dictionary:
 	return {"success": true, "reason": "", "added": added}
 
 
-func remove_item(item_id: String, quantity: int) -> Dictionary:
+func remove_item(item_id: String, quantity: int, persist: bool = true) -> Dictionary:
 	if quantity <= 0:
 		return _remove_result(false, quantity, 0, "invalid_quantity")
 	if not item_database.has(item_id):
@@ -309,7 +312,8 @@ func remove_item(item_id: String, quantity: int) -> Dictionary:
 		return _remove_result(false, quantity, 0, "insufficient_quantity")
 	item_removed.emit(item_id, removed)
 	inventory_changed.emit()
-	_persist_change()
+	if persist:
+		_persist_change()
 	return _remove_result(true, quantity, removed, "")
 
 
@@ -319,11 +323,11 @@ func preview_crafting(ingredients: Dictionary, result_item_id: String, result_qu
 	return _craft_transaction(ingredients, result_item_id, result_quantity, false)
 
 
-func craft_items(ingredients: Dictionary, result_item_id: String, result_quantity: int = 1) -> Dictionary:
-	return _craft_transaction(ingredients, result_item_id, result_quantity, true)
+func craft_items(ingredients: Dictionary, result_item_id: String, result_quantity: int = 1, persist: bool = true) -> Dictionary:
+	return _craft_transaction(ingredients, result_item_id, result_quantity, true, persist)
 
 
-func _craft_transaction(ingredients: Dictionary, result_item_id: String, result_quantity: int, commit: bool) -> Dictionary:
+func _craft_transaction(ingredients: Dictionary, result_item_id: String, result_quantity: int, commit: bool, persist: bool = true) -> Dictionary:
 	_ensure_ready()
 	var result_item = get_item_data(result_item_id)
 	if result_item == null:
@@ -362,7 +366,8 @@ func _craft_transaction(ingredients: Dictionary, result_item_id: String, result_
 			item_removed.emit(str(item_id), int(ingredients[item_id]))
 		item_added.emit(result_item_id, result_quantity)
 		inventory_changed.emit()
-		_persist_change()
+		if persist:
+			_persist_change()
 	return {"success": true, "reason": "", "result_item_id": result_item_id, "quantity": result_quantity}
 
 

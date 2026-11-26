@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/items/item_data.gd" id="1_item"]
+
+[ext_resource type="Texture2D" path="res://assets/objects/items/gear_bell_collar.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = "bell_collar"
+display_name = "铃铛项圈"
+description = "挂着小铃铛的项圈。完美防御的时机更宽松（完美防御时机 +0.05 秒）。装备在项圈槽，只能在家里换。"
+category = 4
+icon = ExtResource("2_icon")
+max_stack = 1
+keep_on_death = true
+gear_slot = "collar"
+effects = {
+"perfect_guard_window": 0.05
+}
