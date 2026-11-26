@@ -11,6 +11,8 @@ const STAT_KEYS := ["vitality", "attack", "defense", "agility"]
 ## points spent on them; they are refunded as free attribute points when loaded (the caps
 ## are only used to keep the refund sane).
 const LEGACY_SKILL_CAPS := {"slow": 15, "connection": 50, "bind": 20, "loop": 30}
+## Which items a saved material drop may name (any item of the material category).
+const MaterialLoot := preload("res://scripts/material_loot.gd")
 
 @export var experience_base: float = 100.0
 @export var experience_growth: float = 1.10
@@ -607,7 +609,7 @@ func _is_valid_expedition_data(data: Dictionary) -> bool:
 				return false
 			if not drop.get("id", null) is String or str(drop.get("id", "")) != key:
 				return false
-			if not drop.get("item_id", null) is String or not ["yarn", "stone", "wood"].has(str(drop.get("item_id", ""))):
+			if not drop.get("item_id", null) is String or not MaterialLoot.is_material(str(drop.get("item_id", "")), InventoryManager):
 				return false
 			if not _has_number(drop, "amount") or float(drop.get("amount", 0)) != 1.0:
 				return false

@@ -16,6 +16,11 @@ const ITEM_PATHS := [
 	"res://resources/items/yarn.tres",
 	"res://resources/items/cat_teaser.tres",
 	"res://resources/items/herb_pack.tres",
+	"res://resources/items/jelly.tres",
+	"res://resources/items/horn.tres",
+	"res://resources/items/wing.tres",
+	"res://resources/items/cloth.tres",
+	"res://resources/items/bell.tres",
 ]
 
 var item_database: Dictionary = {}

@@ -74,6 +74,12 @@ var hit_flash_time_left: float = 0.0
 @export var hurt_knockback_decay: float = 650.0
 @export var fish_drop_min: int = 1
 @export var fish_drop_max: int = 3
+## Loot beyond the common yarn / stone / wood roll: this enemy kind's signature material, dropped
+## with this chance (1.0 = every time). A slime's own is jelly; the guards override both
+## (a bell, every time). The defaults live here, not in the scene, because a scene only saves
+## an override that differs from the script default.
+@export var signature_material: String = "jelly"
+@export_range(0.0, 1.0) var signature_chance: float = 0.35
 
 var state: int = SlimeState.IDLE
 var current_health: float
@@ -760,6 +766,7 @@ func _prepare_material_drop_records() -> Array[Dictionary]:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var ids: Array[String] = MaterialLoot.roll_material_ids(rng)
+	ids.append_array(MaterialLoot.roll_signature(signature_material, signature_chance, rng))
 	for index in range(ids.size()):
 		var angle: float = TAU * float(index) / float(maxi(ids.size(), 1)) + rng.randf_range(-0.18, 0.18)
 		var position: Vector2 = _reachable_drop_position(global_position + Vector2.from_angle(angle) * rng.randf_range(22.0, 34.0))
