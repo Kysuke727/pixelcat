@@ -55,6 +55,7 @@ func _build_ui() -> void:
 	_add_button(column, "模拟成功结算", func(): _simulate_settlement(true))
 	_add_button(column, "模拟失败结算", func(): _simulate_settlement(false))
 	_add_button(column, "解锁全部招式", _unlock_all_moves)
+	_add_button(column, "给材料和小鱼干（试合成）", _give_crafting_supplies)
 	_add_button(column, "清空已学招式", _clear_moves)
 	_add_button(column, "关闭并还原调试数据", _close_debug)
 
@@ -69,6 +70,14 @@ func _learned_moves_text() -> String:
 func _unlock_all_moves() -> void:
 	for move_id in MoveCatalog.ids():
 		ProgressionManager.unlock_move(move_id)
+
+
+## Everything the gear recipes need, to try crafting at the workbench without farming for it.
+## The debug session is isolated: closing the panel puts the backpack and the fish back.
+func _give_crafting_supplies() -> void:
+	for material_id in ["yarn", "wood", "stone", "jelly", "horn", "wing", "cloth", "bell"]:
+		InventoryManager.add_item(material_id, 10, false)
+	CurrencyManager.add_permanent_fish(200)
 
 
 func _clear_moves() -> void:
