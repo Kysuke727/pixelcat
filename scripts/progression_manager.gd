@@ -321,6 +321,7 @@ func _profile_data() -> Dictionary:
 		"storage": _storage_save_data(),
 		"quickbar": _quickbar_save_data(),
 		"day_state": _day_state_save_data(),
+		"equipment": EquipmentManager.get_save_data(),
 	}
 
 
@@ -504,6 +505,12 @@ func _is_valid_profile_fields(profile: Dictionary, current_format: bool) -> bool
 		return false
 	if profile.has("day_state") and not _is_valid_day_state_data(profile["day_state"]):
 		return false
+	if profile.has("equipment"):
+		if not profile["equipment"] is Dictionary:
+			return false
+		for worn in profile["equipment"].values():
+			if not worn is String:
+				return false
 	if current_format and not profile["attributes"] is Dictionary:
 		return false
 	return true
@@ -707,6 +714,8 @@ func _load_profile_data(data: Dictionary) -> void:
 		InventoryManager.load_storage_save_data(storage_data if storage_data is Array else [])
 	_load_quickbar_data(data.get("quickbar", []))
 	_load_day_state_data(data.get("day_state", {}))
+	# Older saves have no "equipment": nothing worn. Unknown ids are dropped by the manager.
+	EquipmentManager.load_save_data(data.get("equipment", {}))
 	pending_allocation.clear()
 	level_changed.emit(level, experience, required_experience())
 

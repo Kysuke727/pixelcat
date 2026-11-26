@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/items/item_data.gd" id="1_item"]
+
+[ext_resource type="Texture2D" path="res://assets/objects/items/gear_bounce_charm.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = "bounce_charm"
+display_name = "弹跳护符"
+description = "带着果冻弹性和小翅膀的护符。冲刺可以多一次（冲刺次数 +1）。装备在护符槽，只能在家里换。"
+category = 4
+icon = ExtResource("2_icon")
+max_stack = 1
+keep_on_death = true
+gear_slot = "charm"
+effects = {
+"dash_max_charges": 1
+}
