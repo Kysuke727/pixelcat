@@ -132,6 +132,7 @@ GODOT=/path/to/godot bash tests/run_all.sh slime    # 只跑名字里含 slime �
 | --- | --- |
 | [docs/how-to-play.md](docs/how-to-play.md) | 怎么试玩、重点看什么 |
 | [docs/combat-exploration-design.md](docs/combat-exploration-design.md) | 战斗和探索的设计思路与阶段计划 |
+| [docs/equipment-design.md](docs/equipment-design.md) | 装备合成设计（草案，待确认）：把材料和小鱼干接到战斗上 |
 | [docs/combat-foundation.md](docs/combat-foundation.md) | 冲刺、完美闪避、打击反馈、镜头 |
 | [docs/combo-moves.md](docs/combo-moves.md) | 招式与连招、连招奖励 |
 | [docs/death-and-contact.md](docs/death-and-contact.md) | 死亡结算、成功结算、接触史莱姆、绕背暴击、成长面板 |
