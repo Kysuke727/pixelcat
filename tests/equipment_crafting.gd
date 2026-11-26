@@ -21,6 +21,14 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+## The small status tag at the right of a recipe in the list.
+func _list_tag(ui, recipe_name: String) -> String:
+	for button in ui.recipe_list.get_children():
+		if button is Button and button.text == recipe_name and button.get_child_count() > 0:
+			return str(button.get_child(0).text)
+	return ""
+
+
 func _on_crafted(recipe_id: String, _item_id: String, _quantity: int) -> void:
 	crafted_events.append(recipe_id)
 
@@ -160,6 +168,17 @@ func _run() -> void:
 	ui._refresh()
 	await process_frame
 	_check(not ui.craft_button.disabled and ui.craft_button.text.begins_with("制作"), "with the fish the button is ready: '%s'" % ui.craft_button.text)
+	ui.close_crafting()
+	ui.open_crafting(true, false)
+	currency.load_save_data({"fish_count": 0})
+	ui._refresh()
+	await process_frame
+	_check(_list_tag(ui, "毛线爪套") == "小鱼干不足", "everything but the fish is there: the list says so (%s)" % _list_tag(ui, "毛线爪套"))
+	_check(_list_tag(ui, "铃铛项圈") == "材料不足", "no materials at all: the list says not enough materials (%s)" % _list_tag(ui, "铃铛项圈"))
+	currency.load_save_data({"fish_count": cost})
+	ui._refresh()
+	await process_frame
+	_check(_list_tag(ui, "毛线爪套") == "可制作", "with the fish too: craftable (%s)" % _list_tag(ui, "毛线爪套"))
 	ui._craft_selected()
 	_check(inv.get_item_count("claw_sleeves") == 1 and currency.fish_count == 0, "pressing it crafts the sleeves and pays the fish")
 	_check(ui.status_label.text.contains("制作成功"), "...and says so")
