@@ -51,6 +51,7 @@ CHAMBERS = [{"center": (430, 380), "radius": 100}]
 PONDS = [(1500, 2000, 140, 80), (2750, 1370, 160, 85)]   # (cx, cy, rx, ry), solid water
 
 # Enemies. "type" is slime (default), charger or flyer. "optional" ones do not count toward opening the exit (guards of side spots).
+# "drop" is a material the enemy always drops on top of the usual loot (the guards give a bell).
 ENEMIES = [
     {"pos": (640, 2110), "name": "Slime1"}, {"pos": (790, 2290), "name": "Slime2"},
     {"pos": (1030, 2090), "name": "Slime3"},
@@ -63,9 +64,9 @@ ENEMIES = [
     {"pos": (3380, 1560), "name": "Slime15"}, {"pos": (3600, 1700), "name": "Charger3", "type": "charger"},
     {"pos": (3560, 1480), "name": "Flyer2", "type": "flyer"},
     {"pos": (3980, 780), "name": "Flyer3", "type": "flyer"}, {"pos": (4200, 630), "name": "Charger4", "type": "charger"},
-    {"pos": (420, 1400), "name": "SecretGuard", "optional": True},
-    {"pos": (2330, 540), "name": "NookGuard", "optional": True},
-    {"pos": (3790, 2240), "name": "StashGuard", "optional": True},
+    {"pos": (420, 1400), "name": "SecretGuard", "optional": True, "drop": "bell"},
+    {"pos": (2330, 540), "name": "NookGuard", "optional": True, "drop": "bell"},
+    {"pos": (3790, 2240), "name": "StashGuard", "optional": True, "drop": "bell"},
 ]
 
 LAMPS = [(760, 2180), (1180, 1960), (1750, 1560), (2280, 1250), (2950, 1130), (3300, 1500),
@@ -83,7 +84,7 @@ SECRETS = [
 # Hidden stashes. items = item_id -> quantity (the backpack must have room for ALL of it).
 LOOT = [
     {"id": "mushroom_nook", "pos": (2350, 500), "items": {"yarn": 3, "stone": 2, "herb_pack": 1}, "fish": 0},
-    {"id": "stash", "pos": (3800, 2270), "items": {"wood": 4, "stone": 3}, "fish": 3},
+    {"id": "stash", "pos": (3800, 2270), "items": {"wood": 4, "stone": 3, "cloth": 3}, "fish": 3},
     {"id": "camp", "pos": (3440, 1650), "items": {"wood": 3, "yarn": 2, "herb_pack": 1}, "fish": 0},
     {"id": "bench", "pos": (930, 1080), "items": {"yarn": 2, "herb_pack": 1}, "fish": 2},
 ]

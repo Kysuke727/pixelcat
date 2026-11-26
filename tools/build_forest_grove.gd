@@ -302,6 +302,10 @@ func _add_enemies() -> void:
 		# The name is the enemy's saved id; optional guards do not count toward the exit.
 		slime.name = str(enemy["name"])
 		slime.set("counts_toward_objective", not bool(enemy["optional"]))
+		var drop := str(enemy.get("drop", ""))
+		if not drop.is_empty():
+			slime.set("signature_material", drop)
+			slime.set("signature_chance", 1.0)
 		slime.position = _vec(enemy["pos"])
 		_adopt(slime)
 
