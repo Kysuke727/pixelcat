@@ -264,7 +264,9 @@ func _refresh_recipe_list() -> void:
 				tag.text = "需工作台"
 				tag.theme_type_variation = &"SoftLabel"
 			_:
-				tag.text = "材料不足"
+				# Everything but the fish is there: say so instead of "not enough materials".
+				var missing_fish := str(CraftingManager.check_craft(recipe.recipe_id, _at_workbench, 1).get("reason", "")) == "not_enough_fish"
+				tag.text = "小鱼干不足" if missing_fish else "材料不足"
 				tag.theme_type_variation = &"SoftLabel"
 		button.add_child(tag)
 		button.pressed.connect(_select_recipe.bind(recipe.recipe_id))
