@@ -35,6 +35,14 @@ func set_item(item, amount: int) -> void:
 	quantity_label.text = "×%d" % amount if amount > 1 else ""
 
 
+## An empty place that still says what belongs there (the gear slots show their name).
+func set_placeholder(text: String) -> void:
+	clear_slot()
+	name_label.text = text
+	name_label.visible = true
+	tooltip_text = text
+
+
 func clear_slot() -> void:
 	item_id = ""
 	quantity = 0
