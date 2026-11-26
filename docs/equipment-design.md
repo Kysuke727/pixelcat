@@ -1,6 +1,6 @@
 # 装备合成设计（方向已确认，材料清单待你过目）
 
-> 状态：**方向已确认**（2026-11-27，见第 7 节）。第 4.5 节的新材料清单，是按你“材料要多加几种、不局限毛线 / 木材 / 石头”的要求补的提案，等你过目，确认后开工。对应 [战斗与探索改造设计](combat-exploration-design.md) 的阶段 5“装备合成”。写于 2026-11-27，核对的是 GitHub `main` 的 `dc2e7b6`。
+> 状态：**已实现，等待试玩调数值**（2026-11-27，分支 `feature/equipment`，还没合入 main；实现情况见第 11 节）。方向和新材料清单已按你的决定定下（见第 7 节）。对应 [战斗与探索改造设计](combat-exploration-design.md) 的阶段 5“装备合成”。写于 2026-11-27，核对的是 GitHub `main` 的 `dc2e7b6`。
 
 ## 1. 要解决的问题
 
@@ -121,8 +121,8 @@
 5. **小鱼干成本**：`CraftingRecipe` 加 `fish_cost`；`CraftingManager` 在同一次事务里先检查 `CurrencyManager.can_afford()` 和背包预检，两者都通过才一起提交；任何一项不满足就什么都不扣。
 6. **界面**：`inventory_ui.tscn` 加装备栏和按钮；合成界面结构不用动。
 7. **材料和掉落**：
-   - **先放开写死的名单。** 把“毛线 / 石头 / 木材”换成一个判断 `MaterialLoot.is_material(item_id)`（物品存在，且类别是“材料”），用在第 2 节说的 3 处。**必须一起改**，并补测试。
-   - **敌人专属掉落。** `enemy_base.gd` 和 `slime.gd` 各加两个导出变量 `signature_material`、`signature_chance`（照 `fish_drop_min` / `fish_drop_max` 的做法），在通用掉落之外再按概率掉一个。`slime.tscn` 设成果冻 35%，`charger.tscn` 硬角 100%，`flyer.tscn` 蝠翼 100%；3 个守卫（`SecretGuard`、`NookGuard`、`StashGuard`，是史莱姆场景的实例，在 `tools/build_forest_grove.gd` 里生成）改成铃铛 100%。掉落记录的格式不变（`id` / `item_id` / `position` / `amount`），所以存档和地上的拾取物不用改。
+   - **先放开写死的名单。** 把“毛线 / 石头 / 木材”换成一个判断 `MaterialLoot.is_material(item_id, inventory)`（物品存在，且类别是“材料”），用在第 2 节说的 3 处。背包管理器要当参数传进去：这个脚本在测试里会在自动加载出现之前被预加载，里面不能写自动加载的名字。**必须一起改**，并补测试。
+   - **敌人专属掉落。** `enemy_base.gd` 和 `slime.gd` 各加两个导出变量 `signature_material`、`signature_chance`（照 `fish_drop_min` / `fish_drop_max` 的做法），在通用掉落之外再按概率掉一个。史莱姆是果冻 35%（写在 `slime.gd` 的默认值里：场景只会保存和脚本默认值不同的覆盖，守卫改成“铃铛、100%”才不会被省略），`charger.tscn` 硬角 100%，`flyer.tscn` 蝠翼 100%；3 个守卫（`SecretGuard`、`NookGuard`、`StashGuard`，是史莱姆场景的实例，在 `tools/build_forest_grove.gd` 里生成）改成铃铛 100%。掉落记录的格式不变（`id` / `item_id` / `position` / `amount`），所以存档和地上的拾取物不用改。
    - **藏宝袋。** 小仓库那个袋子（`tools/forest_grove_data.py` 里的 `stash`）加碎布 ×3。要改数据再重新生成场景和关卡 JSON，只改 `.tscn` 会在下次重新生成时被覆盖。
    - **物品。** 5 个新 `.tres`（类别“材料”，叠 99）。地上的拾取物、成功 / 死亡结算画面都是按物品资源里的图标和名字显示的，不用改。
 
@@ -201,3 +201,31 @@
 
 - 开发时我先用脚本生成占位图（做法和 `tools/make_day14_icons.py` 一样），画好后覆盖同名文件即可，不用改代码。
 - 名字和样子都可以改，现在的名字只是占位。
+
+## 11. 实现状态（2026-11-27）
+
+分支 `feature/equipment`：每个阶段先在自己的分支（`feature/equipment-1-materials` 等）上做完，测试通过后合进来。**还没合入 main，也没推送。**
+
+| 阶段 | 状态 | 测试 |
+| --- | --- | --- |
+| 1. 材料和掉落 | 完成 | `material_drops` |
+| 2. 装备数据和管理器 | 完成 | `equipment_manager`、`equipment_tuning`、`equipment_save_compat` |
+| 3. 合成 | 完成 | `equipment_crafting` |
+| 4. 界面 | 完成 | `equipment_ui` |
+| 5. 接入夜晚 | 完成 | `equipment_night_integration` |
+| 6. 试玩调数值 | **等你试玩** | |
+
+和草案不一样的地方：
+
+- `MaterialLoot.is_material(item_id, inventory)` 要把背包管理器当参数传进去（见 5.7）。
+- 史莱姆的果冻 35% 写在 `slime.gd` 的默认值里，不在 `slime.tscn`（见 5.7）。
+- 小树林：已提交的 `forest_grove.tscn` 只做了最小修改（重新生成会打乱每个节点的 `unique_id`）。我用生成流程在临时副本里完整跑过一遍核对：关卡 JSON 逐字节一致，场景里守卫和藏宝袋的值一致。顺手修了生成脚本写 JSON 用系统编码（中文 Windows 上是 GBK）的问题。
+- 试玩辅助：`play_forest_all_moves.tscn` 一进去就是全套装备；F3 调试面板多了“给材料和小鱼干（试合成）”（隔离模式，关掉就还原）。
+- 配方列表里只缺小鱼干的配方标“小鱼干不足”。
+
+试玩时调数值的地方：
+
+- **效果**：`resources/items/claw_sleeves.tres`、`bell_collar.tres`、`bounce_charm.tres` 里的 `effects`（只能写 `scripts/gear_effects.gd` 白名单里的字段，有上下限）。
+- **价钱**：`resources/crafting/` 里三个配方的 `ingredients` 和 `fish_cost`。
+- **掉落**：史莱姆的果冻概率是 `scripts/enemies/slime.gd` 的 `signature_chance`；冲撞怪、夜蝠在各自的 `.tscn`；藏宝袋和守卫在 `tools/forest_grove_data.py`（再同步改 `forest_grove.tscn` 和关卡 JSON，见 5.7）。
+- **图标**：8 个占位图标在 `assets/objects/items/`，美术同学覆盖同名文件即可；`tools/make_gear_icons.py` 可以重新生成占位图。
