@@ -61,6 +61,8 @@ func switch_to_night(map_id: String = "") -> void:
 	if not ExpeditionManager.run_active:
 		ExpeditionManager.begin_run(map_id)
 
+	# The cat copies its combat numbers when it spawns on the map: settle them (worn gear included) now.
+	EquipmentManager.refresh_combat_tuning()
 	current_state = TimeState.NIGHT
 	print("现在进入夜晚了！")
 
@@ -257,6 +259,7 @@ func _resume_saved_expedition() -> void:
 	if ExpeditionManager.run_active and current_state == TimeState.DAY:
 		# New saves carry the night snapshot. Older saves without one stay
 		# neutral instead of silently turning default 100 stats into bonuses.
+		EquipmentManager.refresh_combat_tuning()
 		current_state = TimeState.NIGHT
 		var error: Error = _request_scene_change(MapCatalog.scene_path(ExpeditionManager.current_map_id))
 		if error != OK:
