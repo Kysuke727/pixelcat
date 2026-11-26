@@ -15,7 +15,10 @@ func _run() -> void:
 	var progression = root.get_node("ProgressionManager")
 	progression._test_mode = true
 	inventory.clear_all()
-	_check(manager.get_recipes().size() == 2, "two recipes are registered")
+	var recipe_ids: Array = []
+	for listed in manager.get_recipes():
+		recipe_ids.append(str(listed.recipe_id))
+	_check(recipe_ids.slice(0, 2) == ["craft_yarn_ball", "craft_cat_teaser"], "the two original recipes are registered first (the gear recipes come after them, see equipment_crafting)")
 	_check(inventory.get_item_data("yarn") != null, "approved material yarn has a separate item id")
 	_check(inventory.get_item_data("wood").icon != null, "wood has an icon")
 	_check(inventory.get_item_data("stone").icon != null, "stone has an icon")

@@ -8,10 +8,14 @@ extends Resource
 @export var result_item_id: String = ""
 @export_range(1, 999, 1) var result_quantity: int = 1
 @export var requires_workbench: bool = false
+## Fish (the currency, not a backpack item) paid per craft, together with the ingredients.
+@export_range(0, 9999, 1) var fish_cost: int = 0
 
 
 func is_valid_recipe() -> bool:
 	if recipe_id.strip_edges().is_empty() or display_name.strip_edges().is_empty():
+		return false
+	if fish_cost < 0:
 		return false
 	if result_item_id.strip_edges().is_empty() or result_quantity <= 0 or ingredients.is_empty():
 		return false
