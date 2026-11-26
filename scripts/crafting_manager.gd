@@ -5,6 +5,9 @@ signal crafted(recipe_id: String, result_item_id: String, quantity: int)
 const RECIPE_PATHS := [
 	"res://resources/crafting/yarn_ball.tres",
 	"res://resources/crafting/cat_teaser.tres",
+	"res://resources/crafting/claw_sleeves.tres",
+	"res://resources/crafting/bell_collar.tres",
+	"res://resources/crafting/bounce_charm.tres",
 ]
 
 var recipes: Dictionary = {}
@@ -84,7 +87,10 @@ func check_craft(recipe_id: String, at_workbench: bool = false, times: int = 1) 
 	if recipe.requires_workbench and not at_workbench:
 		return {"success": false, "reason": "workbench_required"}
 	var scaled := _scaled(recipe, times)
-	return InventoryManager.preview_crafting(scaled["ingredients"], recipe.result_item_id, scaled["quantity"])
+	var preview: Dictionary = InventoryManager.preview_crafting(scaled["ingredients"], recipe.result_item_id, scaled["quantity"])
+	if bool(preview.get("success", false)) and not CurrencyManager.can_afford(int(recipe.fish_cost) * times):
+		return {"success": false, "reason": "not_enough_fish"}
+	return preview
 
 
 ## How many times the recipe can be crafted right now, limited by BOTH the
@@ -100,6 +106,8 @@ func get_max_craftable(recipe_id: String, at_workbench: bool = false) -> int:
 	for item_id in recipe.ingredients.keys():
 		var required: int = int(recipe.ingredients[item_id])
 		by_materials = mini(by_materials, floori(float(InventoryManager.get_item_count(item_id)) / float(required)))
+	if int(recipe.fish_cost) > 0:
+		by_materials = mini(by_materials, floori(float(CurrencyManager.fish_count) / float(recipe.fish_cost)))
 	if by_materials <= 0:
 		return 0
 	# Output may not fit even when the materials are there; step down until it does.
@@ -120,9 +128,16 @@ func craft(recipe_id: String, at_workbench: bool = false, times: int = 1) -> Dic
 	if recipe.requires_workbench and not at_workbench:
 		return {"success": false, "reason": "workbench_required"}
 	var scaled := _scaled(recipe, times)
+	var fish: int = int(recipe.fish_cost) * times
+	if fish > 0 and not CurrencyManager.can_afford(fish):
+		return {"success": false, "reason": "not_enough_fish"}
+	# With a fish cost the backpack step does not save on its own: paying the fish saves once,
+	# so the materials and the fish always reach the save file together.
 	var result: Dictionary = InventoryManager.craft_items(
-		scaled["ingredients"], recipe.result_item_id, scaled["quantity"]
+		scaled["ingredients"], recipe.result_item_id, scaled["quantity"], fish <= 0
 	)
 	if bool(result.get("success", false)):
+		if fish > 0:
+			CurrencyManager.spend_fish(fish)
 		crafted.emit(recipe_id, recipe.result_item_id, int(scaled["quantity"]))
 	return result

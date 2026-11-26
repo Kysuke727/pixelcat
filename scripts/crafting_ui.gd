@@ -18,6 +18,8 @@ const UI_THEME: Theme = preload("res://resources/ui/pixelcat_theme.tres")
 @export var sound_craft_fail: AudioStream
 @export_range(-30.0, 6.0, 0.5) var sound_volume_db: float = 0.0
 
+## The fish the recipe costs is shown like one more ingredient.
+const FISH_ICON: Texture2D = preload("res://assets/objects/items/golden_fish.png")
 const STATE_CRAFTABLE := 0
 const STATE_MISSING := 1
 const STATE_LOCKED := 2
@@ -52,11 +54,16 @@ func _ready() -> void:
 	_build_ui()
 	root_control.visible = false
 	InventoryManager.inventory_changed.connect(_refresh)
+	CurrencyManager.fish_changed.connect(_on_fish_changed)
 
 
 func _exit_tree() -> void:
 	if _open:
 		InventoryManager.set_ui_open(false)
+
+
+func _on_fish_changed(_amount: int) -> void:
+	_refresh()
 
 
 func is_open() -> bool:
@@ -159,27 +166,11 @@ func _refresh() -> void:
 	var output_item = InventoryManager.get_item_data(recipe.result_item_id)
 	detail_icon.texture = output_item.icon if output_item else null
 	for id in recipe.ingredients.keys():
-		var owned: int = InventoryManager.get_item_count(id)
-		var required: int = int(recipe.ingredients[id]) * _times
 		var item = InventoryManager.get_item_data(id)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		var icon := TextureRect.new()
-		icon.custom_minimum_size = Vector2(28, 28)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.texture = item.icon if item else null
-		row.add_child(icon)
-		var name_label := Label.new()
-		name_label.text = item.display_name if item else str(id)
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(name_label)
-		var count_label := Label.new()
-		count_label.text = "%d / %d" % [owned, required]
-		count_label.theme_type_variation = &"GoodLabel" if owned >= required else &"BadLabel"
-		row.add_child(count_label)
-		detail_materials.add_child(row)
+		_add_material_row(item.icon if item else null, item.display_name if item else str(id),
+				InventoryManager.get_item_count(id), int(recipe.ingredients[id]) * _times)
+	if int(recipe.fish_cost) > 0:
+		_add_material_row(FISH_ICON, "小鱼干", CurrencyManager.fish_count, int(recipe.fish_cost) * _times)
 	detail_result.text = "获得：%s ×%d" % [output_item.display_name if output_item else recipe.result_item_id, recipe.result_quantity * _times]
 
 	quantity_row.visible = true
@@ -197,10 +188,34 @@ func _refresh() -> void:
 			status_label.text = "这个配方要在家里的工作台才能制作。"
 	elif reason == "insufficient_materials":
 		craft_button.text = "材料不足"
+	elif reason == "not_enough_fish":
+		craft_button.text = "小鱼干不足"
 	elif reason == "inventory_full":
 		craft_button.text = "背包空间不足"
 	else:
 		craft_button.text = "制作 ×%d" % _times
+
+
+## One line of the cost list: icon, name, "have / need" (red when short).
+func _add_material_row(icon_texture: Texture2D, label_text: String, owned: int, required: int) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var icon := TextureRect.new()
+	icon.custom_minimum_size = Vector2(28, 28)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.texture = icon_texture
+	row.add_child(icon)
+	var name_label := Label.new()
+	name_label.text = label_text
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_label)
+	var count_label := Label.new()
+	count_label.text = "%d / %d" % [owned, required]
+	count_label.theme_type_variation = &"GoodLabel" if owned >= required else &"BadLabel"
+	row.add_child(count_label)
+	detail_materials.add_child(row)
 
 
 func _refresh_mode() -> void:
@@ -310,6 +325,8 @@ func _reason_text(reason: String) -> String:
 	match reason:
 		"insufficient_materials":
 			return "材料不够"
+		"not_enough_fish":
+			return "小鱼干不够"
 		"inventory_full":
 			return "背包放不下了"
 		"workbench_required":

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/crafting/crafting_recipe.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+recipe_id = "craft_bounce_charm"
+display_name = "弹跳护符"
+description = "用果冻和蝠翼做成的护符：冲刺多一次。要在工作台做，还要 40 小鱼干。"
+ingredients = {"wood": 4, "wing": 2, "jelly": 3}
+result_item_id = "bounce_charm"
+result_quantity = 1
+requires_workbench = true
+fish_cost = 40

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/crafting/crafting_recipe.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+recipe_id = "craft_bell_collar"
+display_name = "铃铛项圈"
+description = "给项圈挂上小铃铛：完美防御的时机 +0.05 秒。要在工作台做，还要 40 小鱼干。"
+ingredients = {"stone": 4, "cloth": 3, "bell": 1}
+result_item_id = "bell_collar"
+result_quantity = 1
+requires_workbench = true
+fish_cost = 40
