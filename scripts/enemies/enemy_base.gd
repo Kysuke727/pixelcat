@@ -25,6 +25,10 @@ const HIT_FLASH_DURATION := 0.14
 @export var counts_toward_objective: bool = true
 @export var fish_drop_min: int = 1
 @export var fish_drop_max: int = 3
+## Loot beyond the common yarn / stone / wood roll: this enemy kind's signature material, dropped
+## with this chance (1.0 = every time). Empty = none.
+@export var signature_material: String = ""
+@export_range(0.0, 1.0) var signature_chance: float = 1.0
 @export var chase_range: float = 280.0
 @export var disengage_range: float = 360.0
 
@@ -284,6 +288,7 @@ func _prepare_material_drops() -> Array[Dictionary]:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var ids: Array[String] = MaterialLoot.roll_material_ids(rng)
+	ids.append_array(MaterialLoot.roll_signature(signature_material, signature_chance, rng))
 	for index in range(ids.size()):
 		var angle: float = TAU * float(index) / float(maxi(ids.size(), 1)) + rng.randf_range(-0.18, 0.18)
 		var p := _drop_position(global_position + Vector2.from_angle(angle) * rng.randf_range(22.0, 34.0))

@@ -6,6 +6,9 @@ signal expedition_finished(success: bool, retained_fish: int, lost_fish: int)
 ## it reached the exit). The report has "success", "reason" ("death" / "success") and the summary.
 signal run_settlement(report: Dictionary)
 
+## Which items may appear as drops (shared with the save check and the enemies).
+const MaterialLoot := preload("res://scripts/material_loot.gd")
+
 ## Dying ends the run (see on_player_died), so there is only one "life".
 @export var starting_lives: int = 1
 @export_range(0.0, 1.0) var failure_loss_ratio: float = 0.5
@@ -148,7 +151,7 @@ func complete_enemy_with_drops(enemy_id: String, experience_reward: int, drops: 
 	for record in material_records:
 		var drop_id := str(record.get("id", ""))
 		var item_id := str(record.get("item_id", ""))
-		if drop_id.is_empty() or not ["yarn", "stone", "wood"].has(item_id):
+		if drop_id.is_empty() or not MaterialLoot.is_material(item_id, InventoryManager):
 			continue
 		material_drops[drop_id] = record.duplicate(true)
 	defeated_enemy_ids.append(enemy_id)
@@ -170,7 +173,7 @@ func collect_saved_material_drop(drop_id: String) -> bool:
 	var record: Dictionary = material_drops[drop_id]
 	var item_id: String = str(record.get("item_id", ""))
 	var amount: int = int(record.get("amount", 1))
-	if not ["yarn", "stone", "wood"].has(item_id) or amount <= 0:
+	if not MaterialLoot.is_material(item_id, InventoryManager) or amount <= 0:
 		return false
 	if InventoryManager.get_addable_quantity(item_id, amount) < amount:
 		return false

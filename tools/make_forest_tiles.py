@@ -399,12 +399,12 @@ def main():
         "grid": [[IDX[n] for n in row] for row in grid],
         "start": START, "path": PATH, "exit": EXIT,
         "branches": BRANCHES, "trails": TRAILS, "chambers": CHAMBERS,
-        "enemies": [{"pos": e["pos"], "name": e["name"], "optional": bool(e.get("optional")), "type": e.get("type", "slime")} for e in ENEMIES],
+        "enemies": [{"pos": e["pos"], "name": e["name"], "optional": bool(e.get("optional")), "type": e.get("type", "slime"), **({"drop": e["drop"]} if e.get("drop") else {})} for e in ENEMIES],
         "lamps": LAMPS, "pawprints": PAWPRINTS, "secrets": SECRETS, "loot": LOOT, "landmarks": LANDMARKS,
         "firefly_areas": FIREFLY_AREAS,
     }
     (ROOT / "tools" / "data").mkdir(parents=True, exist_ok=True)
-    (ROOT / "tools" / "data" / "forest_grove_level.json").write_text(json.dumps(level, ensure_ascii=False))
+    (ROOT / "tools" / "data" / "forest_grove_level.json").write_text(json.dumps(level, ensure_ascii=False), encoding="utf-8")
     print("wrote tileset, props and tools/data/forest_grove_level.json;", "design check OK" if ok else "DESIGN CHECK FAILED")
     sys.exit(0 if ok else 1)
 
