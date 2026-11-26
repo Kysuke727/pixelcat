@@ -10,6 +10,10 @@
 # Tests that exercise real saving (REAL_SAVE_TESTS) run with test mode OFF, still
 # in their own temp dir. profile_bootstrap additionally runs three stages
 # (new, write, verify) that share that dir.
+# Godot finds that dir through XDG_DATA_HOME on Linux, but on Windows it ignores
+# XDG_DATA_HOME and uses %APPDATA%, so run_one sets both. Without that, the tests
+# that really save (menu_flow, profile_bootstrap) would write into the player's own
+# save folder.
 REAL_SAVE_TESTS=" menu_flow "
 set -u
 GODOT="${GODOT:-godot}"
@@ -21,7 +25,11 @@ pass=0; fail=0; failed=()
 
 run_one() { # name, extra args...
 	local name="$1"; shift
-	timeout 180 "$GODOT" --headless --path . --script "res://tests/$name.gd" "$@" 2>&1
+	# Same throw-away dir the caller passes as XDG_DATA_HOME, in the form Windows wants:
+	# cygpath turns Git Bash's /tmp/... into C:\...; there is no cygpath on Linux.
+	local data_dir="$tmp/$name"
+	if command -v cygpath >/dev/null 2>&1; then data_dir="$(cygpath -w "$data_dir")"; fi
+	APPDATA="$data_dir" timeout 180 "$GODOT" --headless --path . --script "res://tests/$name.gd" "$@" 2>&1
 }
 
 for file in tests/*.gd; do
