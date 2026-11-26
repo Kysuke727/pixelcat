@@ -14,6 +14,7 @@ func _run() -> void:
 	var pm = root.get_node("ProgressionManager")
 	var exp = root.get_node("ExpeditionManager")
 	var day = root.get_node("DayManager")
+	var eq = root.get_node("EquipmentManager")
 	var requested: Array = []
 	day.scene_change_override = func(path: String) -> int:
 		requested.append(path)
@@ -32,6 +33,10 @@ func _run() -> void:
 		_check(pm._test_mode, "%s runs in test mode (nothing is saved)" % case[0])
 		_check(exp.run_active and day.current_state == day.TimeState.NIGHT, "%s starts a night run" % case[0])
 		_check((pm.unlocked_moves.size() == MoveCatalog.ids().size()) == case[2], "%s moves unlocked = %s" % [case[0], str(case[2])])
+		var worn := 0
+		for slot in eq.SLOTS:
+			worn += 0 if eq.get_equipped(slot).is_empty() else 1
+		_check(worn == (3 if case[2] else 0), "%s gear worn = %d (all three only in the all-moves scene)" % [case[0], worn])
 		_check(not pm.is_map_cleared("park"), "%s does not need (or fake) clearing the earlier maps" % case[0])
 		launcher.queue_free()
 		await process_frame

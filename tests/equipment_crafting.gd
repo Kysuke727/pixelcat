@@ -183,6 +183,17 @@ func _run() -> void:
 	_check(inv.get_item_count("claw_sleeves") == 1 and currency.fish_count == 0, "pressing it crafts the sleeves and pays the fish")
 	_check(ui.status_label.text.contains("制作成功"), "...and says so")
 	ui.close_crafting()
+	# --- the F3 debug panel hands out everything the recipes need, and it all goes back ---
+	pm.begin_debug_session()
+	var fish_before: int = currency.fish_count
+	scene.get_node("DebugPanel")._give_crafting_supplies()
+	_check(inv.get_item_count("horn") >= 3 and inv.get_item_count("bell") >= 1 and currency.fish_count == fish_before + 200, "the debug panel hands out the materials and 200 fish")
+	for id in GEAR_RECIPES:
+		_check(bool(crafting.check_craft(id, true)["success"]), "...which is enough for %s" % id)
+	pm.restore_debug_session_snapshot()
+	_check(inv.get_item_count("horn") == 0 and currency.fish_count == fish_before, "closing the debug session takes it all back")
+	pm.debug_session = false
+	pm._debug_snapshot.clear()
 	scene.queue_free()
 	await process_frame
 

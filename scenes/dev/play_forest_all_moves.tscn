@@ -6,3 +6,4 @@
 script = ExtResource("1_launcher")
 map_id = "forest_grove"
 unlock_all_moves = true
+wear_all_gear = true
